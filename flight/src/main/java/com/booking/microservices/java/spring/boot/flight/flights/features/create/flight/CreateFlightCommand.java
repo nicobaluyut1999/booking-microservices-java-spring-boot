@@ -1,5 +1,6 @@
 package com.booking.microservices.java.spring.boot.flight.flights.features.create.flight;
 
+import buildingblocks.core.event.InternalCommand;
 import com.booking.microservices.java.spring.boot.flight.flights.enums.FlightStatus;
 
 import java.math.BigDecimal;
@@ -17,5 +18,5 @@ public record CreateFlightCommand(
   BigDecimal durationMinutes,
   LocalDateTime flightDate,
   FlightStatus status,
-  BigDecimal price){
+  BigDecimal price) implements InternalCommand {
 }
