@@ -41,3 +41,6 @@ replay_pid*
 # OS-specific files
 .DS_Store
 Thumbs.db
+
+# Local environment overrides (see deployments/docker-compose/.env.example)
+.env

@@ -5,106 +5,91 @@
   <parent>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
-    <version>3.4.1</version>
+    <version>3.4.13</version>
     <relativePath/> <!-- lookup parent from repository -->
   </parent>
   <groupId>io.buildingblocks</groupId>
   <artifactId>buildingblocks</artifactId>
   <version>1.0.0</version>
   <name>building-blocks</name>
-  <description>Building Blocks</description>
-  <url/>
-  <licenses>
-    <license/>
-  </licenses>
-  <developers>
-    <developer/>
-  </developers>
-  <scm>
-    <connection/>
-    <developerConnection/>
-    <tag/>
-    <url/>
-  </scm>
+  <description>Shared infrastructure for the booking microservices: mediator/CQRS, outbox and inbox, RabbitMQ, security, persistence, observability and test support</description>
+
   <properties>
-    <java.version>23</java.version>
+    <java.version>21</java.version>
+    <!--
+      Versions not managed by spring-boot-dependencies, or overridden on purpose.
+      Keep opentelemetry.version aligned with the OpenTelemetry Spring Boot starter below; Spring Boot 3.4 manages an
+      older OpenTelemetry release. Testcontainers 1.21.x is required for Docker Engine 29+ (minimum API version 1.40).
+    -->
+    <opentelemetry.version>1.46.0</opentelemetry.version>
+    <opentelemetry-instrumentation.version>2.12.0</opentelemetry-instrumentation.version>
+    <testcontainers.version>1.21.4</testcontainers.version>
+    <springdoc.version>2.8.17</springdoc.version>
+    <grpc-spring.version>3.1.0.RELEASE</grpc-spring.version>
+    <protobuf-java-util.version>4.29.3</protobuf-java-util.version>
+    <uuid-creator.version>6.0.0</uuid-creator.version>
   </properties>
 
   <dependencies>
 
-    <!-- Spring Boot -->
+    <!-- Spring Boot (versions managed by the parent) -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter</artifactId>
-      <version>3.4.1</version>
     </dependency>
 
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-web</artifactId>
-      <version>3.4.1</version>
     </dependency>
 
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-amqp</artifactId>
-      <version>3.4.1</version>
     </dependency>
 
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-data-jpa</artifactId>
-      <version>3.4.1</version>
     </dependency>
 
     <dependency>
       <groupId>org.springframework.data</groupId>
       <artifactId>spring-data-r2dbc</artifactId>
-      <version>3.4.1</version>
     </dependency>
 
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-data-mongodb</artifactId>
-      <version>3.4.1</version>
     </dependency>
 
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-data-mongodb-reactive</artifactId>
-      <version>3.4.1</version>
     </dependency>
 
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-security</artifactId>
-      <version>3.4.1</version>
     </dependency>
 
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
-      <version>3.4.1</version>
     </dependency>
 
-    <!-- Swagger -->
+    <!-- OpenAPI / Swagger UI -->
     <dependency>
       <groupId>org.springdoc</groupId>
       <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-      <version>2.8.1</version>
+      <version>${springdoc.version}</version>
     </dependency>
 
-    <dependency>
-      <groupId>io.swagger.core.v3</groupId>
-      <artifactId>swagger-annotations</artifactId>
-      <version>2.2.27</version>
-    </dependency>
-
-    <!-- OpenTelemetry -->
+    <!-- OpenTelemetry: instrumentation starter + OTLP exporter for traces, metrics and logs -->
     <dependency>
       <groupId>io.opentelemetry.instrumentation</groupId>
       <artifactId>opentelemetry-spring-boot-starter</artifactId>
-      <version>2.12.0</version>
+      <version>${opentelemetry-instrumentation.version}</version>
     </dependency>
 
     <dependency>
@@ -116,139 +101,120 @@
     <dependency>
       <groupId>io.opentelemetry</groupId>
       <artifactId>opentelemetry-exporter-otlp</artifactId>
-      <version>1.46.0</version>
-    </dependency>
-
-    <dependency>
-      <groupId>io.opentelemetry</groupId>
-      <artifactId>opentelemetry-exporter-otlp-logs</artifactId>
-      <version>1.26.0-alpha</version>
     </dependency>
 
     <!-- Lombok -->
     <dependency>
       <groupId>org.projectlombok</groupId>
       <artifactId>lombok</artifactId>
-      <version>1.18.36</version>
       <scope>provided</scope>
     </dependency>
 
-    <!-- Flyway -->
+    <!-- Flyway: core and the PostgreSQL module must have the same version (managed by the parent) -->
     <dependency>
       <groupId>org.flywaydb</groupId>
       <artifactId>flyway-core</artifactId>
-      <version>11.1.0</version>
     </dependency>
 
     <dependency>
       <groupId>org.flywaydb</groupId>
       <artifactId>flyway-database-postgresql</artifactId>
-      <version>10.20.1</version>
     </dependency>
 
-    <!-- Postgresql -->
+    <!-- PostgreSQL -->
     <dependency>
       <groupId>org.postgresql</groupId>
       <artifactId>postgresql</artifactId>
-      <version>42.7.4</version>
     </dependency>
 
-    <!-- UUID-Creator -->
+    <!-- UUID-Creator (time-ordered UUIDv7 identifiers) -->
     <dependency>
       <groupId>com.github.f4b6a3</groupId>
       <artifactId>uuid-creator</artifactId>
-      <version>6.0.0</version>
+      <version>${uuid-creator.version}</version>
     </dependency>
 
     <!-- QueryDSL -->
     <dependency>
       <groupId>com.querydsl</groupId>
       <artifactId>querydsl-jpa</artifactId>
-      <version>5.1.0</version>
+      <!-- spring-boot-dependencies manages QueryDSL only without the jakarta classifier -->
+      <version>${querydsl.version}</version>
       <classifier>jakarta</classifier>
     </dependency>
 
     <dependency>
       <groupId>com.querydsl</groupId>
       <artifactId>querydsl-apt</artifactId>
-      <version>5.1.0</version>
+      <!-- spring-boot-dependencies manages QueryDSL only without the jakarta classifier -->
+      <version>${querydsl.version}</version>
       <classifier>jakarta</classifier>
       <scope>provided</scope>
-    </dependency>
-
-    <!-- Reflection -->
-    <dependency>
-      <groupId>org.reflections</groupId>
-      <artifactId>reflections</artifactId>
-      <version>0.10.2</version>
     </dependency>
 
     <!-- gRPC -->
     <dependency>
       <groupId>net.devh</groupId>
       <artifactId>grpc-spring-boot-starter</artifactId>
-      <version>3.1.0.RELEASE</version>
+      <version>${grpc-spring.version}</version>
     </dependency>
 
     <dependency>
       <groupId>net.devh</groupId>
       <artifactId>grpc-server-spring-boot-starter</artifactId>
-      <version>3.1.0.RELEASE</version>
+      <version>${grpc-spring.version}</version>
     </dependency>
 
     <dependency>
       <groupId>net.devh</groupId>
       <artifactId>grpc-client-spring-boot-starter</artifactId>
-      <version>3.1.0.RELEASE</version>
+      <version>${grpc-spring.version}</version>
     </dependency>
 
     <dependency>
       <groupId>com.google.protobuf</groupId>
       <artifactId>protobuf-java-util</artifactId>
-      <version>4.29.3</version>
+      <version>${protobuf-java-util.version}</version>
     </dependency>
 
-    <!-- Test -->
+    <!--
+      Test support. These are compile-scoped on purpose: the shared test base (buildingblocks.testbase) lives in
+      src/main so that every service can extend it. Moving it to a dedicated test-support artifact is tracked in
+      docs/audit/repository-audit-2026-12.md.
+    -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-test</artifactId>
-      <version>3.4.1</version>
     </dependency>
 
     <dependency>
       <groupId>org.testcontainers</groupId>
       <artifactId>testcontainers</artifactId>
-      <version>1.20.4</version>
     </dependency>
 
     <dependency>
       <groupId>org.testcontainers</groupId>
       <artifactId>rabbitmq</artifactId>
-      <version>1.20.4</version>
     </dependency>
 
     <dependency>
       <groupId>org.testcontainers</groupId>
       <artifactId>postgresql</artifactId>
-      <version>1.20.4</version>
     </dependency>
 
     <dependency>
       <groupId>org.testcontainers</groupId>
       <artifactId>mongodb</artifactId>
-      <version>1.20.4</version>
     </dependency>
 
     <dependency>
       <groupId>org.springframework.amqp</groupId>
       <artifactId>spring-rabbit-test</artifactId>
-      <version>3.2.1</version>
     </dependency>
 
     <dependency>
       <groupId>org.springframework.security</groupId>
       <artifactId>spring-security-test</artifactId>
-      <version>6.4.2</version>
     </dependency>
 
   </dependencies>
@@ -265,13 +231,12 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-compiler-plugin</artifactId>
-        <version>3.13.0</version>
         <configuration>
           <annotationProcessorPaths>
             <path>
               <groupId>org.projectlombok</groupId>
               <artifactId>lombok</artifactId>
-              <version>1.18.36</version>
+              <version>${lombok.version}</version>
             </path>
           </annotationProcessorPaths>
         </configuration>
@@ -294,6 +259,5 @@
       </plugin>
     </plugins>
   </build>
-
 
 </project>
