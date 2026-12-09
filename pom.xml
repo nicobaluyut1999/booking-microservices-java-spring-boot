@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Aggregator POM.
+
+  Builds every module in dependency order with a single command:
+
+      ./mvnw verify
+
+  It only lists modules. Each module keeps its own parent
+  (spring-boot-starter-parent) and can still be built on its own from its directory.
+  `buildingblocks` is listed first because every service depends on it.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>io.bookingmicroservices</groupId>
+  <artifactId>booking-microservices-aggregator</artifactId>
+  <version>1.0.0</version>
+  <packaging>pom</packaging>
+  <name>booking-microservices</name>
+  <description>Aggregator for the booking microservices (building blocks, API gateway, flight, passenger, booking)</description>
+  <url>https://github.com/nicobaluyut1999/booking-microservices-java-spring-boot</url>
+
+  <licenses>
+    <license>
+      <name>MIT</name>
+      <url>https://github.com/nicobaluyut1999/booking-microservices-java-spring-boot/blob/main/LICENSE</url>
+    </license>
+  </licenses>
+
+  <modules>
+    <module>src/buildingblocks</module>
+    <module>src/apigateway</module>
+    <module>src/services/flight</module>
+    <module>src/services/passenger</module>
+    <module>src/services/booking</module>
+  </modules>
+</project>
