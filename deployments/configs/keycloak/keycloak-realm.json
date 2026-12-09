@@ -1,0 +1,39 @@
+{
+  "realm": "keycloak-realm",
+  "displayName": "Booking microservices (local development)",
+  "enabled": true,
+  "sslRequired": "none",
+  "accessTokenLifespan": 900,
+  "roles": {
+    "realm": [
+      {
+        "name": "ADMIN",
+        "description": "Required by every endpoint of the flight, passenger and booking services (@PreAuthorize(\"hasAuthority('ADMIN')\"))."
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "booking-client-credentials",
+      "name": "Booking API client (client credentials grant)",
+      "description": "Local development client used by booking.rest and the documentation examples.",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "secret",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false
+    }
+  ],
+  "users": [
+    {
+      "username": "service-account-booking-client-credentials",
+      "enabled": true,
+      "serviceAccountClientId": "booking-client-credentials",
+      "realmRoles": ["ADMIN"]
+    }
+  ]
+}
