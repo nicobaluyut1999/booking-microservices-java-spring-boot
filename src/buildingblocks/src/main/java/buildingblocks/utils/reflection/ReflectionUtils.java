@@ -1,43 +1,12 @@
 package buildingblocks.utils.reflection;
 
-import org.reflections.Reflections;
-import org.reflections.scanners.SubTypesScanner;
-import org.reflections.util.ConfigurationBuilder;
-import org.springframework.context.ApplicationContext;
 
-import java.lang.reflect.Constructor;
-import java.util.Set;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 
 public final class ReflectionUtils {
-  public static <T> T getInstanceOfSubclass(Class<T> abstractClass, ApplicationContext applicationContext) {
-    try {
-      Reflections reflections = new Reflections(new ConfigurationBuilder()
-        .forPackages("")
-        .setScanners(new SubTypesScanner(false))
-      );
 
-      // Get all subclasses of the abstract class
-      Set<Class<? extends T>> subTypes = reflections.getSubTypesOf(abstractClass);
-
-      if (!subTypes.isEmpty()) {
-        for (Class<? extends T> subType : subTypes) {
-          // Check if the subclass is managed by Spring
-          if (applicationContext.containsBean(subType.getSimpleName())) {
-            // Return the Spring-managed bean
-            return applicationContext.getBean(subType);
-          } else {
-            // Fall back to creating a new instance manually
-            Constructor<? extends T> constructor = subType.getDeclaredConstructor();
-            return constructor.newInstance();
-          }
-        }
-      }
-      return null; // or throw an exception if no subclass is found
-    } catch (Exception ex) {
-      throw new RuntimeException("Error occurred while creating an instance of subclass", ex);
-    }
+  private ReflectionUtils() {
   }
 
   public static Class<?> findClassFromName(String className) {

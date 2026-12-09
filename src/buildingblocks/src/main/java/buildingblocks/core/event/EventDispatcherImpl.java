@@ -1,57 +1,51 @@
 package buildingblocks.core.event;
 
-import buildingblocks.core.model.AggregateRoot;
 import buildingblocks.outboxprocessor.PersistMessageProcessor;
-import buildingblocks.outboxprocessor.PersistMessageProcessorConfiguration;
-import buildingblocks.utils.reflection.ReflectionUtils;
-import org.reflections.Reflections;
-import org.reflections.scanners.SubTypesScanner;
-import org.reflections.util.ConfigurationBuilder;
-import org.springframework.context.ApplicationContext;
-import org.springframework.context.annotation.Import;
-import org.springframework.stereotype.Component;
 
-import java.lang.reflect.Constructor;
-import java.lang.reflect.InvocationTargetException;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 
-@Component
-@Import(PersistMessageProcessorConfiguration.class)
+/**
+ * Turns the domain events raised while handling a request into outbox records, inside the caller's transaction:
+ * <ul>
+ *   <li>an {@link IntegrationEvent} per domain event, published to RabbitMQ later by the outbox processor;</li>
+ *   <li>an {@link InternalCommand} per domain event when the request itself is an {@link InternalCommand}, executed
+ *       later by the outbox processor (typically to update the MongoDB read model).</li>
+ * </ul>
+ * Domain events are collected from the {@link DomainEventsContext} of the current thread.
+ */
 public class EventDispatcherImpl implements EventDispatcher {
+
     private final EventMapper eventMapper;
     private final PersistMessageProcessor persistMessageProcessor;
-  private final ApplicationContext applicationContext;
 
-  public EventDispatcherImpl(EventMapper eventMapper, PersistMessageProcessor persistMessageProcessor, ApplicationContext applicationContext) {
+    public EventDispatcherImpl(EventMapper eventMapper, PersistMessageProcessor persistMessageProcessor) {
         this.eventMapper = eventMapper;
         this.persistMessageProcessor = persistMessageProcessor;
-    this.applicationContext = applicationContext;
-  }
+    }
 
     @Override
     public <T extends DomainEvent> void send(List<T> domainEvents, Class<?> eventType) {
-        List<IntegrationEvent> integrationEvents = domainEvents.stream().map(eventMapper::MapToIntegrationEvent).toList();
-
-        integrationEvents.forEach(persistMessageProcessor::publishMessage);
+        domainEvents.stream()
+                .map(eventMapper::MapToIntegrationEvent)
+                .filter(Objects::nonNull) // a domain event does not have to be published to other services
+                .forEach(persistMessageProcessor::publishMessage);
 
         if (InternalCommand.class.isAssignableFrom(eventType)) {
-            List<InternalCommand> internalCommands = domainEvents.stream().map(eventMapper::MapToInternalCommand).toList();
-            internalCommands.forEach(persistMessageProcessor::addInternalMessage);
+            domainEvents.stream()
+                    .map(eventMapper::MapToInternalCommand)
+                    .filter(Objects::nonNull)
+                    .forEach(persistMessageProcessor::addInternalMessage);
         }
     }
 
     @Override
     public List<DomainEvent> getDomainEvents() {
-            AggregateRoot<?> aggregateRoot = ReflectionUtils.getInstanceOfSubclass(AggregateRoot.class, applicationContext);
-            return Objects.requireNonNull(aggregateRoot).getDomainEvents();
+        return DomainEventsContext.getDomainEvents();
     }
 
     @Override
     public void clearDomainEvents() {
-        AggregateRoot<?> aggregateRoot = ReflectionUtils.getInstanceOfSubclass(AggregateRoot.class, applicationContext);
-         Objects.requireNonNull(aggregateRoot).clearDomainEvents();
+        DomainEventsContext.clear();
     }
 }

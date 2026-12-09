@@ -8,18 +8,25 @@ import buildingblocks.mediator.abstractions.requests.RequestHandlerDelegate;
 import org.slf4j.Logger;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
+
 import java.util.List;
 
-public class TransactionPipelineBehavior<TRequest extends IRequest<TResponse>, TResponse> implements IPipelineBehavior<TRequest, TResponse> {
+/**
+ * Runs the request handler in a database transaction and, before committing, hands the domain events raised on the
+ * current thread to the {@link EventDispatcher}, which stores them as outbox records in the same transaction.
+ *
+ * <p>Either the state change and its outbox records are committed together, or neither is. The thread's domain-event
+ * context is always cleared, whether the handler succeeds or fails, so events never leak into another request.
+ */
+public class TransactionPipelineBehavior<TRequest extends IRequest<TResponse>, TResponse>
+        implements IPipelineBehavior<TRequest, TResponse> {
 
     private final TransactionTemplate transactionTemplate;
     private final Logger logger;
     private final EventDispatcher eventDispatcher;
 
     public TransactionPipelineBehavior(
-            PlatformTransactionManager platformTransactionManager,
-            Logger logger,
-            EventDispatcher eventDispatcher) {
+            PlatformTransactionManager platformTransactionManager, Logger logger, EventDispatcher eventDispatcher) {
         this.transactionTemplate = new TransactionTemplate(platformTransactionManager);
         this.logger = logger;
         this.eventDispatcher = eventDispatcher;
@@ -27,30 +34,26 @@ public class TransactionPipelineBehavior<TRequest extends IRequest<TResponse>, T
 
     @Override
     public TResponse handle(TRequest request, RequestHandlerDelegate<TResponse> next) {
+        try {
+            return transactionTemplate.execute(status -> {
+                TResponse response = next.handle();
 
-        return transactionTemplate.execute(status -> {
-            TResponse response = null;
-
-            try {
-                response = next.handle();
-
-                List<DomainEvent> domainEvents = this.eventDispatcher.getDomainEvents();
-
-                domainEvents.forEach(domainEvent -> {
-                    this.eventDispatcher.send(domainEvents, request.getClass());
-
-                    this.eventDispatcher.clearDomainEvents();
-
-                    logger.info("Transaction successfully committed.");
-                });
-
+                List<DomainEvent> domainEvents = eventDispatcher.getDomainEvents();
+                if (!domainEvents.isEmpty()) {
+                    eventDispatcher.send(domainEvents, request.getClass());
+                    logger.debug(
+                            "Stored {} domain event(s) raised by {} in the persist message store.",
+                            domainEvents.size(),
+                            request.getClass().getSimpleName());
+                }
                 return response;
-            } catch (Exception ex) {
-                status.setRollbackOnly();
-                this.eventDispatcher.clearDomainEvents();
-                logger.error("Transaction is rolled back.", ex);
-                throw ex;
-            }
-        });
+            });
+        } catch (RuntimeException ex) {
+            // TransactionTemplate has already rolled back; the outbox records were part of that transaction.
+            logger.error("Transaction for {} was rolled back.", request.getClass().getSimpleName(), ex);
+            throw ex;
+        } finally {
+            eventDispatcher.clearDomainEvents();
+        }
     }
 }

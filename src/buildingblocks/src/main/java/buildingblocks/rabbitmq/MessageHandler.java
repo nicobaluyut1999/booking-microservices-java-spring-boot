@@ -4,6 +4,7 @@ import buildingblocks.utils.jsonconverter.JsonConverterUtils;
 import buildingblocks.utils.reflection.ReflectionUtils;
 import org.springframework.amqp.core.Message;
 import org.springframework.amqp.core.MessageListener;
+import org.springframework.util.ClassUtils;
 
 public interface MessageHandler<T> extends MessageListener {
   /**
@@ -17,7 +18,7 @@ public interface MessageHandler<T> extends MessageListener {
   @Override
   default void onMessage(Message message) {
     try {
-      Class<T> messageType = ReflectionUtils.getGenericTypeParameter(this.getClass(), MessageHandler.class);
+      Class<T> messageType = ReflectionUtils.getGenericTypeParameter(ClassUtils.getUserClass(this), MessageHandler.class);
       T deserializedMessage = JsonConverterUtils.deserialize(message.getBody(), messageType);
       onMessage(deserializedMessage);
     } catch (Exception ex) {
