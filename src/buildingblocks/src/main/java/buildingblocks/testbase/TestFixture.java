@@ -5,7 +5,6 @@ import buildingblocks.mediator.abstractions.commands.ICommand;
 import buildingblocks.mediator.abstractions.queries.IQuery;
 import buildingblocks.mediator.abstractions.requests.IRequest;
 import buildingblocks.outboxprocessor.PersistMessageProcessor;
-import org.springframework.amqp.core.Binding;
 import org.springframework.amqp.rabbit.connection.ConnectionFactory;
 import org.springframework.amqp.rabbit.core.RabbitAdmin;
 import org.springframework.context.ApplicationContext;
@@ -76,45 +75,49 @@ public class TestFixture {
         mongoTemplate.getDb().drop();
     }
 
+    /**
+     * Purges every queue so that messages left over from one test cannot be consumed by the next.
+     * Queues, exchanges and bindings are kept: the application declares them once at startup and its listener
+     * container keeps consuming from them for the lifetime of the Spring context.
+     */
     protected void cleanupRabbitmq() {
         HttpHeaders headers = new HttpHeaders();
         headers.setBasicAuth(TestContainers.rabbitMq.getAdminUsername(), TestContainers.rabbitMq.getAdminPassword());
-
         HttpEntity<String> httpEntity = new HttpEntity<>(headers);
+
         int managementPort = TestContainers.rabbitMq.getMappedPort(15672);
         String host = TestContainers.rabbitMq.getHost();
 
         try {
-            // Get and delete bindings
-            String bindingsUrl = String.format("http://%s:%d/api/bindings", host, managementPort);
-            ResponseEntity<List> bindingsResponse = restTemplate.exchange(bindingsUrl, HttpMethod.GET, httpEntity, List.class);
-            List<Map<String, Object>> bindings = bindingsResponse.getBody();
-            if (bindings != null) {
-                for (Map<String, Object> binding : bindings) {
-                    Binding bindingToRemove = new Binding(
-                            (String) binding.get("destination"),
-                            Binding.DestinationType.valueOf(((String) binding.get("destination_type")).toUpperCase()),
-                            (String) binding.get("source"),
-                            (String) binding.get("routing_key"),
-                            (Map<String, Object>) binding.get("arguments")
-                    );
-                    rabbitAdmin.removeBinding(bindingToRemove);
-                }
-            }
-
-            // Get and delete queues
             String queueUrl = String.format("http://%s:%d/api/queues", host, managementPort);
             ResponseEntity<List> queuesResponse = restTemplate.exchange(queueUrl, HttpMethod.GET, httpEntity, List.class);
             List<Map<String, Object>> queues = queuesResponse.getBody();
+
             if (queues != null) {
                 for (Map<String, Object> queue : queues) {
-                    String queueName = (String) queue.get("name");
-                    rabbitAdmin.deleteQueue(queueName);
+                    rabbitAdmin.purgeQueue((String) queue.get("name"), false);
                 }
             }
         } catch (Exception e) {
             System.err.println("Error cleaning up RabbitMQ: " + e.getMessage());
         }
+    }
+
+    public RabbitAdmin rabbitAdmin() {
+        return rabbitAdmin;
+    }
+
+    public JdbcTemplate jdbcTemplate() {
+        return jdbcTemplate;
+    }
+
+    public PersistMessageProcessor persistMessageProcessor() {
+        return persistMessageProcessor;
+    }
+
+    /** Polls until the condition is true or the timeout expires. */
+    public boolean waitFor(Supplier<Boolean> condition) {
+        return waitForCondition(condition);
     }
 
     private boolean waitForCondition(Supplier<Boolean> condition) {

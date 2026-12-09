@@ -253,11 +253,11 @@ class Mediator implements IMediator {
                         return Collections.emptyList();
                     }
 
-                    // here because we register our pipelines based on generic TRequest and TResponse we should resolve
-                    // IPipelineBehavior with object type for both TRequest and TResponse
-                    ResolvableType resolvableType =
-                            ResolvableType.forClassWithGenerics(IPipelineBehavior.class, Object.class, Object.class);
-                    var beanNames = SpringBeanUtils.resolveBeans(applicationContext, resolvableType);
+                    // Pipeline behaviors are generic over every request type, so they are looked up by raw type.
+                    // A lookup by IPipelineBehavior<Object, Object> stopped matching the generic factory methods in
+                    // Spring Framework 6.2.x patch releases, which silently disabled every behavior.
+                    var beanNames = SpringBeanUtils.resolveBeanNames(
+                            applicationContext.getBeanNamesForType(IPipelineBehavior.class));
 
                     // pipelines are optional
                     if (beanNames.length == 0) {
@@ -284,11 +284,9 @@ class Mediator implements IMediator {
                 notification.getClass(),
                 // try to get our hash map key data in existing dictionary if not exist get it with this lambda
                 notificationTypeInput -> {
-                    // here because we register our pipelines based on generic TRequest we should resolve
-                    // IPipelineBehavior with object type for both TRequest
-                    ResolvableType resolvableType =
-                            ResolvableType.forClassWithGenerics(INotificationPipelineBehavior.class, Object.class);
-                    var beanNames = SpringBeanUtils.resolveBeans(applicationContext, resolvableType);
+                    // Looked up by raw type for the same reason as the request pipeline behaviors.
+                    var beanNames = SpringBeanUtils.resolveBeanNames(
+                            applicationContext.getBeanNamesForType(INotificationPipelineBehavior.class));
 
                     if (beanNames.length == 0) {
                         return Collections.emptyList();

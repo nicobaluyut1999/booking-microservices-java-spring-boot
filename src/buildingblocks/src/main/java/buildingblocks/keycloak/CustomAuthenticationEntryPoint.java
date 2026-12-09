@@ -7,7 +7,6 @@ import org.slf4j.Logger;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
-import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.InsufficientAuthenticationException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
@@ -41,18 +40,20 @@ public class CustomAuthenticationEntryPoint implements AuthenticationEntryPoint 
     problemDetail.setProperty("timestamp", Instant.now().toString());
     problemDetail.setInstance(URI.create(request.getRequestURI()));
     response.setStatus(getStatus(authException).value());
+    response.setHeader("WWW-Authenticate", "Bearer");
     response.setContentType(MediaType.APPLICATION_JSON_VALUE);
     response.getWriter().write(JsonConverterUtils.serializeObject(problemDetail));
 
     // Log structured error details
-    logger.atError().addKeyValue("details", JsonConverterUtils.serializeObject(problemDetail)).log("An error occurred while processing the request.");
+    logger.atWarn().addKeyValue("details", JsonConverterUtils.serializeObject(problemDetail)).log("Request rejected: authentication failed.");
   }
 
-  private HttpStatus getStatus(AuthenticationException exception) {
-    return switch (exception) {
-      case BadCredentialsException e -> HttpStatus.UNAUTHORIZED;
-      case InsufficientAuthenticationException e -> HttpStatus.FORBIDDEN;
-      default -> HttpStatus.UNAUTHORIZED;
-    };
+  /**
+   * Every authentication failure is a 401: a missing token surfaces as {@link InsufficientAuthenticationException},
+   * an invalid, expired or wrongly signed one as an {@code InvalidBearerTokenException}. A valid token that lacks the
+   * required authority is a 403, produced by the access-denied handling, not by this entry point.
+   */
+  static HttpStatus getStatus(AuthenticationException exception) {
+    return HttpStatus.UNAUTHORIZED;
   }
 }

@@ -3,52 +3,48 @@ package buildingblocks.outboxprocessor;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import org.slf4j.Logger;
-import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Import;
 import org.springframework.scheduling.TaskScheduler;
-import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.support.TransactionTemplate;
+
+import java.time.Duration;
 import java.util.concurrent.ScheduledFuture;
 
-@Configuration
-@Import({PersistMessageProcessorConfiguration.class})
+/**
+ * Polls the persist message store and processes pending outbox messages and internal commands.
+ *
+ * <p>Runs with a fixed delay, so a slow run is never overlapped by the next one. Transactions are managed per message
+ * by {@link PersistMessageProcessor#processAll()}.
+ */
 public class PersistMessageBackgroundJob {
+
+    static final Duration POLLING_DELAY = Duration.ofSeconds(1);
 
     private final TaskScheduler taskScheduler;
     private final PersistMessageProcessor persistMessageProcessor;
     private final Logger logger;
-    private final TransactionTemplate transactionTemplate;
     private ScheduledFuture<?> scheduledTask;
 
     public PersistMessageBackgroundJob(
-            TaskScheduler taskScheduler,
-            PersistMessageProcessor persistMessageProcessor,
-            Logger logger,
-            PlatformTransactionManager transactionManager) {
+            TaskScheduler taskScheduler, PersistMessageProcessor persistMessageProcessor, Logger logger) {
         this.taskScheduler = taskScheduler;
         this.persistMessageProcessor = persistMessageProcessor;
         this.logger = logger;
-        this.transactionTemplate = new TransactionTemplate(transactionManager);
     }
 
     @PostConstruct
     public void startBackgroundJob() {
-        scheduledTask = taskScheduler.scheduleAtFixedRate(() -> {
+        scheduledTask = taskScheduler.scheduleWithFixedDelay(() -> {
             try {
-                transactionTemplate.execute(status -> {
-                    persistMessageProcessor.processAll();
-                    return null;
-                });
+                persistMessageProcessor.processAll();
             } catch (Exception ex) {
                 logger.error("Error in persistent message processing", ex);
             }
-        }, 1000);
+        }, POLLING_DELAY);
     }
 
     @PreDestroy
     public void stopBackgroundJob() {
         if (scheduledTask != null) {
-            scheduledTask.cancel(true);
+            scheduledTask.cancel(false);
         }
     }
 }

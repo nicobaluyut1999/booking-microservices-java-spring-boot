@@ -24,9 +24,12 @@ public final class SpringBeanUtils {
         }
 
         // Group beans by their base name (removing 'scopedTarget.' prefix)
+        // LinkedHashMap keeps the registration order, which callers rely on (e.g. the order of pipeline behaviors).
         Map<String, List<String>> groupedBeans = Arrays.stream(beanNames)
                 .collect(Collectors.groupingBy(
-                        name -> name.startsWith("scopedTarget.") ? name.substring("scopedTarget.".length()) : name));
+                        name -> name.startsWith("scopedTarget.") ? name.substring("scopedTarget.".length()) : name,
+                        LinkedHashMap::new,
+                        Collectors.toList()));
 
         // Process each group to select the appropriate bean name
         List<String> resolvedList = groupedBeans.values().stream()
