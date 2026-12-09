@@ -225,7 +225,7 @@ services:
   # postgres-exporter - PostgreSQL metrics for the provisioned Grafana dashboard
   #######################################################
   postgres-exporter:
-    image: quay.io/prometheuscommunity/postgres-exporter:v0.16.0
+    image: quay.io/prometheuscommunity/postgres-exporter:v0.21.1
     container_name: postgres-exporter
     restart: unless-stopped
     environment:
