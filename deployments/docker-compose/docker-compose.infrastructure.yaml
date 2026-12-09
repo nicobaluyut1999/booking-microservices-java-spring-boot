@@ -267,7 +267,7 @@ services:
   # node-exporter - host metrics (optional profile: host-metrics)
   #######################################################
   node-exporter:
-    image: prom/node-exporter:v1.8.2
+    image: prom/node-exporter:v1.13.1
     container_name: node-exporter
     restart: unless-stopped
     profiles: ["host-metrics"]
