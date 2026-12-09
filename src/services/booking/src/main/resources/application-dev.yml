@@ -28,3 +28,7 @@ grpc:
       address: "static://localhost:9092"
     passenger-service:
       address: "static://localhost:9093"
+booking:
+  grpc:
+    # Deadline applied to every gRPC call to the flight and passenger services.
+    deadline: 5s

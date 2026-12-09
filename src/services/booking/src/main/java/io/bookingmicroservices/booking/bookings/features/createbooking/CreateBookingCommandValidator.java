@@ -24,6 +24,10 @@ public class CreateBookingCommandValidator implements Validator {
         if (command.passengerId() == null) {
             errors.rejectValue("passengerId", "passengerId.required", "Passenger ID is required");
         }
+
+        if (command.description() == null || command.description().isBlank()) {
+            errors.rejectValue("description", "description.required", "Description is required");
+        }
     }
 }
 

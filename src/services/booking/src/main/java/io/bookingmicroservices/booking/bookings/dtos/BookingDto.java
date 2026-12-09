@@ -5,7 +5,9 @@ import java.util.UUID;
 
 public record BookingDto(
         UUID id,
+        UUID passengerId,
         String name,
+        UUID flightId,
         String flightNumber,
         UUID aircraftId,
         BigDecimal price,

@@ -16,6 +16,7 @@ import java.util.UUID;
 @NoArgsConstructor // Required by JPA
 @Getter
 public class Trip {
+    private UUID flightId;
     private String flightNumber;
     private UUID aircraftId;
     private UUID departureAirportId;
@@ -26,6 +27,7 @@ public class Trip {
     private String seatNumber;
 
     public Trip(
+            UUID flightId,
             String flightNumber,
             UUID aircraftId,
             UUID departureAirportId,
@@ -35,6 +37,7 @@ public class Trip {
             String description,
             String seatNumber) {
 
+        ValidationUtils.notBeNullOrEmpty(flightId);
         ValidationUtils.notBeNullOrEmpty(flightNumber);
         ValidationUtils.notBeNullOrEmpty(aircraftId);
         ValidationUtils.notBeNullOrEmpty(departureAirportId);
@@ -44,6 +47,7 @@ public class Trip {
         ValidationUtils.notBeNullOrEmpty(description);
         ValidationUtils.notBeNullOrEmpty(seatNumber);
 
+        this.flightId = flightId;
         this.flightNumber = flightNumber;
         this.aircraftId = aircraftId;
         this.departureAirportId = departureAirportId;
