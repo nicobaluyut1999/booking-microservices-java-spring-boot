@@ -12,4 +12,7 @@ import java.util.UUID;
 @Repository
 public interface BookingRepository extends JpaRepository<BookingEntity, UUID> {
    BookingEntity findBookingByIdAndIsDeletedFalse(UUID id);
+
+   /** Whether the passenger already holds an active booking on the flight. */
+   boolean existsByPassengerInfo_PassengerIdAndTrip_FlightIdAndIsDeletedFalse(UUID passengerId, UUID flightId);
 }

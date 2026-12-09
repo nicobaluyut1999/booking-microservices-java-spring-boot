@@ -24,7 +24,8 @@ public class CreatePassengerCommandHandler implements ICommandHandler<CreatePass
     @Override
     public PassengerDto handle(CreatePassengerCommand command) {
 
-        PassengerEntity existPassenger = passengerRepository.findPassengerByPassportNumberAndIsDeletedFalse(command.passportNumber());
+        PassengerEntity existPassenger = passengerRepository.findPassengerByPassportNumberAndIsDeletedFalse(
+                new PassportNumber(command.passportNumber()));
         if (existPassenger != null) {
          throw new PassengerAlreadyExistException();
         }

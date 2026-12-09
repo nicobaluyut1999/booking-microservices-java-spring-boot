@@ -4,6 +4,7 @@ import buildingblocks.core.event.EventDispatcherConfiguration;
 import buildingblocks.jpa.JpaConfiguration;
 import buildingblocks.keycloak.KeycloakConfiguration;
 import buildingblocks.logger.LoggerConfiguration;
+import buildingblocks.grpc.GrpcExceptionAdvice;
 import buildingblocks.mediator.MediatorConfiguration;
 import buildingblocks.mongo.MongoConfiguration;
 import buildingblocks.otel.collector.OtelCollectorConfiguration;
@@ -32,7 +33,8 @@ import org.springframework.context.annotation.Import;
         ThreadPoolConfiguration.class,
         PersistMessageProcessorConfiguration.class,
         EventDispatcherConfiguration.class,
-        MediatorConfiguration.class
+        MediatorConfiguration.class,
+        GrpcExceptionAdvice.class
 })
 public class PassengerConfigurations {
 }

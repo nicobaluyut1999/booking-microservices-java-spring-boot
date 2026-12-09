@@ -15,4 +15,7 @@ import java.util.UUID;
 public interface SeatRepository extends JpaRepository<SeatEntity, UUID> {
   SeatEntity findSeatByIdAndIsDeletedFalse(UUID id);
   SeatEntity findSeatByFlightIdAndSeatNumberAndIsDeletedFalse(FlightId flightId, SeatNumber seatNumber);
+
+  // Reserved seats are soft-deleted, so this deliberately does not filter on isDeleted.
+  boolean existsByFlightIdAndSeatNumber(FlightId flightId, SeatNumber seatNumber);
 }

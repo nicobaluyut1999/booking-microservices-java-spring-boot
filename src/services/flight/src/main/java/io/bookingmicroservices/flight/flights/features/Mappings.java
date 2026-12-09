@@ -153,6 +153,25 @@ public final class Mappings {
   }
 
 
+  /** Builds the soft-deleted version of an existing read-model document, keeping its MongoDB id so that save() updates it. */
+  public static FlightDocument toFlightDocument(ObjectId id, DeleteFlightMongoCommand deleteFlightMongoCommand) {
+    return new FlightDocument(
+      id,
+      deleteFlightMongoCommand.id(),
+      deleteFlightMongoCommand.flightNumber(),
+      deleteFlightMongoCommand.aircraftId(),
+      deleteFlightMongoCommand.departureAirportId(),
+      deleteFlightMongoCommand.arriveAirportId(),
+      deleteFlightMongoCommand.durationMinutes(),
+      deleteFlightMongoCommand.status(),
+      deleteFlightMongoCommand.price(),
+      deleteFlightMongoCommand.arriveDate(),
+      deleteFlightMongoCommand.departureDate(),
+      deleteFlightMongoCommand.flightDate(),
+      deleteFlightMongoCommand.isDeleted()
+    );
+  }
+
   public static FlightDocument toFlightDocument(DeleteFlightMongoCommand deleteFlightMongoCommand) {
     return new FlightDocument(
       deleteFlightMongoCommand.id(),

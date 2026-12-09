@@ -30,7 +30,9 @@ public final class Mappings {
     public static BookingDto toBookingDto(BookingEntity booking) {
         return new BookingDto(
                 booking.getId(),
+                booking.getPassengerInfo().getPassengerId(),
                 booking.getPassengerInfo().getName(),
+                booking.getTrip().getFlightId(),
                 booking.getTrip().getFlightNumber(),
                 booking.getTrip().getAircraftId(),
                 booking.getTrip().getPrice(),

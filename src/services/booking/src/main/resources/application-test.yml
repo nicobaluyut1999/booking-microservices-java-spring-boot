@@ -1,0 +1,13 @@
+# Profile used by the integration tests (buildingblocks.testbase.TestBase activates "test").
+# The datasource, RabbitMQ and MongoDB settings are supplied by Testcontainers at runtime.
+# Channels connect lazily, so the gRPC clients need an address but no running flight or passenger service;
+# tests that exercise the booking workflow mock the gRPC stubs.
+grpc:
+  client:
+    flight-service:
+      address: "static://localhost:9092"
+    passenger-service:
+      address: "static://localhost:9093"
+booking:
+  grpc:
+    deadline: 5s

@@ -21,15 +21,14 @@ public class DeleteFlightMongoCommandHandler implements ICommandHandler<DeleteFl
 
   public Unit handle(DeleteFlightMongoCommand command) {
 
-    FlightDocument flightDocument = Mappings.toFlightDocument(command);
+    FlightDocument existing = flightReadRepository.findByFlightIdAndIsDeletedFalse(command.id());
 
-    var flight = flightReadRepository.findByFlightIdAndIsDeletedFalse(flightDocument.getFlightId());
-
-    if (flight == null) {
+    if (existing == null) {
       throw new FlightNotFoundException();
     }
 
-    flightReadRepository.save(flightDocument);
+    // Reuse the document's MongoDB id: save() must update the existing document, not insert a second one.
+    flightReadRepository.save(Mappings.toFlightDocument(existing.getId(), command));
 
     return Unit.VALUE;
   }

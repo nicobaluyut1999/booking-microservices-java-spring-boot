@@ -25,7 +25,8 @@ public class CrateSeatCommandHandler implements ICommandHandler<CreateSeatComman
   public SeatDto handle(CreateSeatCommand command) {
 
     SeatEntity existSeat = seatRepository.findSeatByIdAndIsDeletedFalse(command.id());
-    if (existSeat!= null) {
+    if (existSeat != null
+      || seatRepository.existsByFlightIdAndSeatNumber(new FlightId(command.flightId()), new SeatNumber(command.seatNumber()))) {
       throw new SeatAlreadyExistException();
     }
 
