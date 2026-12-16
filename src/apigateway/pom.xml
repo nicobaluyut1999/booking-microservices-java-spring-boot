@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>3.4.13</version>
+		<version>4.2.0</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>io.bookingmicroservices</groupId>
@@ -23,7 +23,7 @@
 			<groupId>org.springframework.cloud</groupId>
 			<artifactId>spring-cloud-starter-gateway</artifactId>
 			<!-- Spring Cloud 2024.0.x line, compatible with Spring Boot 3.4 -->
-			<version>4.2.7</version>
+			<version>4.3.5</version>
 		</dependency>
 
 		<dependency>
